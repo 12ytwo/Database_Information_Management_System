@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="login-shell">
+    <div class="row g-0 justify-content-center w-100">
+        <div class="col-lg-10">
+            <div class="card border-0 overflow-hidden">
+                <div class="row g-0">
+                    <div class="col-lg-6">
+                        <div class="login-panel h-100">
+                            <img class="login-seal" src="{{ url_for('static', filename='images/nankai.png') }}" alt="Nankai University">
+                            <span class="page-eyebrow">Nankai Purple Edition</span>
+                            <h1 class="page-title">在线考试系统</h1>
+                            <p class="page-subtitle login-note">
+                                数据库系统课程期末工程作业演示平台
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="form-panel h-100">
+                            <h4 class="mb-3">Login</h4>
+                            <form method="post">
+                                <div class="mb-3">
+                                    <label class="form-label">Username</label>
+                                    <input class="form-control" name="username" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Password</label>
+                                    <input class="form-control" name="password" type="password" required>
+                                </div>
+                                <button class="btn btn-primary w-100" type="submit">Sign In</button>
+                            </form>
+                            <p class="text-muted mt-3 mb-0">Demo users: admin / 2412266, password 123456</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+    .page-header .page-subtitle.page-subtitle-deep {
+        color: var(--nk-purple-deep);
+    }
+</style>
+<section class="page-header compact">
+    <span class="page-eyebrow">Exam Flow</span>
+    <h1 class="page-title">Exam List</h1>
+    <p class="page-subtitle page-subtitle-deep">
+        {% if session.get('role') == 'admin' %}
+        教师可以在此创建考试、选择试题并通过事务删除指定考试。
+        {% else %}
+        学生可以在此查看考试列表，并进入尚未提交的考试进行作答。
+        {% endif %}
+    </p>
+</section>
+
+{% if session.get('role') == 'admin' %}
+<div class="card mb-4">
+    <div class="card-header">Create Exam</div>
+    <div class="card-body">
+        <form method="post" class="row g-3">
+            <div class="col-md-4"><input class="form-control" name="exam_name" placeholder="Exam Name" required></div>
+            <div class="col-md-4"><input class="form-control" name="description" placeholder="Description"></div>
+            <div class="col-md-2">
+                <select class="form-select" name="status">
+                    <option value="open">open</option>
+                    <option value="closed">closed</option>
+                </select>
+            </div>
+            <div class="col-12">
+                <label class="form-label">Select Questions</label>
+                <div class="border rounded p-3" style="max-height:220px; overflow:auto; border-color: rgba(109, 31, 75, 0.12) !important; background: rgba(255,255,255,0.72);">
+                    {% for q in questions %}
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="question_ids" value="{{ q.question_id }}" id="q{{ q.question_id }}">
+                        <label class="form-check-label" for="q{{ q.question_id }}">#{{ q.question_id }} [{{ q.question_type }}] {{ q.question_text }} ({{ q.score }} pt)</label>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="col-12">
+                <button class="btn btn-primary" type="submit">Create Exam</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-striped mb-0">
+            {% if session.get('role') == 'admin' %}
+            <thead><tr><th>ID</th><th>Name</th><th>Status</th><th>Questions</th><th>Action</th></tr></thead>
+            <tbody>
+            {% for exam in exams %}
+                <tr>
+                    <td>{{ exam.exam_id }}</td>
+                    <td>{{ exam.exam_name }}</td>
+                    <td>{{ exam.status }}</td>
+                    <td>{{ exam.question_count }}</td>
+                    <td>
+                        <form method="post" action="{{ url_for('delete_exam', exam_id=exam.exam_id) }}" onsubmit="return confirm('Delete this exam with a transaction and remove all related data?');">
+                            <button class="btn btn-sm btn-danger">Delete by Transaction</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+            {% else %}
+            <thead><tr><th>ID</th><th>Name</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+            {% for exam in exams %}
+                <tr>
+                    <td>{{ exam.exam_id }}</td>
+                    <td>{{ exam.exam_name }}</td>
+                    <td>{{ exam.status }}</td>
+                    <td>
+                        {% if exam.submitted %}
+                            <span class="badge text-bg-success">Submitted</span>
+                        {% else %}
+                            <a class="btn btn-sm btn-primary" href="{{ url_for('take_exam', exam_id=exam.exam_id) }}">Take Exam</a>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+            {% endif %}
+        </table>
+    </div>
+</div>
+{% endblock %}

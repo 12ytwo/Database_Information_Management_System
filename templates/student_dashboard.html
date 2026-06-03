@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+    .page-header .page-subtitle.page-subtitle-deep {
+        color: var(--nk-purple-deep);
+    }
+</style>
+<section class="page-header">
+    <span class="page-eyebrow">Student Center</span>
+    <h1 class="page-title">Student Dashboard</h1>
+    <p class="page-subtitle page-subtitle-deep">查看可参加的考试、进入作答页面，并在交卷后统一查询个人成绩。</p>
+</section>
+<div class="action-row mb-3">
+    <a class="btn btn-outline-primary" href="{{ url_for('exam_list') }}">Exam List</a>
+    <a class="btn btn-outline-primary" href="{{ url_for('score_list') }}">My Scores</a>
+</div>
+<div class="card">
+    <div class="card-header">Available Exams</div>
+    <div class="table-responsive">
+        <table class="table table-striped mb-0">
+            <thead><tr><th>ID</th><th>Name</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+            {% for exam in exams %}
+                <tr>
+                    <td>{{ exam.exam_id }}</td>
+                    <td>{{ exam.exam_name }}</td>
+                    <td>{{ exam.status }}</td>
+                    <td>
+                        {% if exam.submitted %}
+                            <span class="badge text-bg-success">Submitted</span>
+                        {% else %}
+                            <a class="btn btn-sm btn-primary" href="{{ url_for('take_exam', exam_id=exam.exam_id) }}">Start</a>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

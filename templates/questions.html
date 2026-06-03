@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+    .page-header .page-subtitle.page-subtitle-deep {
+        color: var(--nk-purple-deep);
+    }
+</style>
+<section class="page-header compact">
+    <span class="page-eyebrow">Question Design</span>
+    <h1 class="page-title">Question Management</h1>
+    <p class="page-subtitle page-subtitle-deep">录入题干、选择题选项与填空题标准答案，保持页面与当前数据库结构一致。</p>
+</section>
+<div class="card mb-4">
+    <div class="card-header">Add Question</div>
+    <div class="card-body">
+        <form method="post" class="row g-3">
+            <div class="col-md-9">
+                <label class="form-label">Question</label>
+                <input class="form-control" name="question_text" required>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Type</label>
+                <select class="form-select" name="question_type">
+                    <option value="single">single</option>
+                    <option value="multiple">multiple</option>
+                    <option value="blank">blank</option>
+                </select>
+            </div>
+            <div class="col-md-3"><input class="form-control" name="option_a" placeholder="Option A"></div>
+            <div class="col-md-3"><input class="form-control" name="option_b" placeholder="Option B"></div>
+            <div class="col-md-3"><input class="form-control" name="option_c" placeholder="Option C"></div>
+            <div class="col-md-3"><input class="form-control" name="option_d" placeholder="Option D"></div>
+            <div class="col-md-3">
+                <label class="form-label">Correct</label>
+                <input class="form-control" name="correct_answer" placeholder="single: A ; multiple: A,C">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Blank Answer</label>
+                <input class="form-control" name="blank_answer" placeholder="Expected text answer for blank question">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Score</label>
+                <input class="form-control" name="score" type="number" min="1" value="5" required>
+            </div>
+            <div class="col-12">
+                <button class="btn btn-primary" type="submit">Create Question</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">Question List</div>
+    <div class="table-responsive">
+        <table class="table table-bordered table-sm mb-0">
+            <thead><tr><th>ID</th><th>Type</th><th>Question</th><th>Correct</th><th>Score</th><th>Action</th></tr></thead>
+            <tbody>
+            {% for q in questions %}
+                <tr>
+                    <td>{{ q.question_id }}</td>
+                    <td>{{ q.question_type }}</td>
+                    <td>
+                        <div>{{ q.question_text }}</div>
+                        {% if q.question_type in ['single', 'multiple'] %}
+                            <div class="small text-muted mt-2 option-list">
+                                A. {{ q.option_a }}<br>
+                                B. {{ q.option_b }}<br>
+                                C. {{ q.option_c }}<br>
+                                D. {{ q.option_d }}
+                            </div>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if q.question_type == 'single' %}
+                            {{ q.correct_answer }}
+                        {% elif q.question_type == 'multiple' %}
+                            {{ q.correct_answer }}
+                        {% else %}
+                            {{ q.blank_answer }}
+                        {% endif %}
+                    </td>
+                    <td>{{ q.score }}</td>
+                    <td class="text-nowrap">
+                        <form method="post" action="{{ url_for('delete_question', question_id=q.question_id) }}" onsubmit="return confirm('Delete this question and all related records?');">
+                            <button class="btn btn-sm btn-danger" type="submit">Delete Question</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

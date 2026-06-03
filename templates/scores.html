@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+    .page-header .page-subtitle.page-subtitle-deep {
+        color: var(--nk-purple-deep);
+    }
+</style>
+<section class="page-header compact">
+    <span class="page-eyebrow">Score Center</span>
+    <h1 class="page-title">Score Query</h1>
+    <p class="page-subtitle page-subtitle-deep">统一查看交卷后的总分与提交时间，教师可查看全部成绩，学生查看个人成绩。</p>
+</section>
+{% if session.get('role') == 'admin' %}
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-5 col-lg-4">
+                <label class="form-label">Filter by Exam</label>
+                <select class="form-select" name="exam_id">
+                    <option value="">All Exams</option>
+                    {% for exam in exam_options %}
+                        <option value="{{ exam.exam_id }}" {% if selected_exam_id == exam.exam_id|string %}selected{% endif %}>
+                            #{{ exam.exam_id }} {{ exam.exam_name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-auto">
+                <button class="btn btn-primary" type="submit">Apply Filter</button>
+            </div>
+            <div class="col-auto">
+                <a class="btn btn-outline-primary" href="{{ url_for('score_list') }}">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-striped mb-0">
+            <thead><tr><th>Score ID</th><th>User</th><th>Exam</th><th>Total Score</th><th>Submit Time</th></tr></thead>
+            <tbody>
+            {% for s in scores %}
+                <tr>
+                    <td>{{ s.score_id }}</td>
+                    <td>{{ s.real_name }} ({{ s.username }})</td>
+                    <td>{{ s.exam_name }}</td>
+                    <td><strong>{{ s.total_score }}</strong></td>
+                    <td>{{ s.submit_time }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
